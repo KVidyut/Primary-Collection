@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiran's KPI Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direction: a ledger. Warm paper, ink, one maroon accent taken from the CV. Fraunces for titles, Instrument Sans for data. Figures set with dotted leaders. */
+:root{--bg:#f7f4ee;--surface:#fdfbf7;--raised:#efe9df;--ink:#1f1b16;--ink2:#5e554a;--muted:#7b7266;--line:rgba(31,27,22,.10);--accent:#8c2f26;--on-accent:#fff;--gold:#b98a2e;--good:#3f6b4a;--warn:#9a6a1c;--land:#efe9df;--land2:#e6dece;--g-wait:#b98a2e;--g-int:#8c2f26;--g-ok:#3f6b4a;--g-bad:#b33a3a;--g-plan:#a39a8c;--c-job:#8c2f26;--c-iimb:#5e554a;--display:'Fraunces',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161513;--surface:#1c1a18;--raised:#262421;--ink:#efe9de;--ink2:#aaa398;--muted:#8a847a;--line:rgba(239,233,222,.10);--accent:#e0806f;--on-accent:#161513;--gold:#d9a441;--good:#7fb48b;--warn:#d9a441;--land:#1c1a18;--land2:#262421;--g-wait:#d9a441;--g-int:#e0806f;--g-ok:#7fb48b;--g-bad:#e0806f;--g-plan:#8a847a;--c-job:#e0806f;--c-iimb:#aaa398;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161513;--surface:#1c1a18;--raised:#262421;--ink:#efe9de;--ink2:#aaa398;--muted:#8a847a;--line:rgba(239,233,222,.10);--accent:#e0806f;--on-accent:#161513;--gold:#d9a441;--good:#7fb48b;--warn:#d9a441;--land:#1c1a18;--land2:#262421;--g-wait:#d9a441;--g-int:#e0806f;--g-ok:#7fb48b;--g-bad:#e0806f;--g-plan:#8a847a;--c-job:#e0806f;--c-iimb:#aaa398;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;line-height:1.15}
+b,strong{font-weight:600}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="wrap modebar" aria-label="View">
+<style>
+.modebar{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 16px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+body.show header.hero,body.show main{display:none}
+body:not(.show) #show{display:none}
+.gwrap{overflow-x:auto}
+.gantt{min-width:700px;width:100%;height:auto;display:block}
+.gantt text{font-family:var(--body);font-size:11px;fill:var(--muted)}
+</style>
+<div class="seg"><button id="mQuest" data-act="mode" data-m="quest" aria-pressed="true">Quest</button><button id="mShow" data-act="mode" data-m="showcase" aria-pressed="false">Showcase</button></div>
+</nav>
+
+<header class="wrap hero" id="hero">
+<style>
+.hero{padding-top:24px;padding-bottom:8px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.hero .av{width:112px;height:112px;border-radius:50%;background:var(--land);border:2px solid var(--line);overflow:hidden;display:grid;place-items:end center}
+.hero .av svg{width:92px;height:auto;display:block}
+.hero h1{font-size:clamp(26px,5vw,38px);font-weight:500}
+.hero .sub{color:var(--muted);margin:2px 0 12px}
+.lvl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:8px}
+.lvl b{font-family:var(--display);font-size:20px}
+.lvl span{color:var(--muted);font-size:14px}
+.bar{height:12px;border-radius:99px;background:var(--land2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.bar.gold>i{background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:14px}
+.pill b{font-weight:600}
+@media (max-width:520px){.hero{grid-template-columns:1fr;justify-items:start}.hero .av{width:88px;height:88px}.hero .av svg{width:72px}}
+</style>
+<div class="av" id="heroAv" aria-hidden="true"></div>
+<div>
+<h1>Kiran's KPI Quest</h1>
+<p class="sub">One map for the job search and IIMB. Log what you did, earn XP, reach the next checkpoint.</p>
+<div class="lvl"><b id="lvName">Level 1</b><span class="num" id="lvXp"></span></div>
+<div class="bar" role="progressbar" id="xpBar" aria-label="XP to next level"><i style="width:0"></i></div>
+<div class="chips" id="heroChips"></div>
+</div>
+</header>
+
+<main class="wrap">
+
+<section id="mapSec" aria-labelledby="mapH">
+<style>
+#mapSec{margin-top:20px}
+#mapSec h2{font-size:22px;margin-bottom:8px}
+.mapbox{background:var(--land);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox text{font-family:var(--body);font-weight:600}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.cps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start}
+.cp .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;border:1.5px solid var(--line);color:var(--muted)}
+.cp.done .n{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cp.next{border-color:var(--accent)}
+.cp.next .n{border-color:var(--accent);color:var(--accent)}
+.cp b{font-family:var(--display);font-size:16px}
+.cp small{color:var(--muted);grid-column:2}
+.cp button{grid-column:2;justify-self:start;margin-top:4px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{padding:4px 8px;font-size:12px}
+</style>
+<h2 id="mapH">The journey</h2>
+<div class="mapbox"><svg id="mapSvg" viewBox="0 0 800 310" role="img" aria-label="Journey map with eight checkpoints"></svg></div>
+<ol class="cps" id="cps"></ol>
+</section>
+
+<section id="weekSec" aria-labelledby="weekH">
+<style>
+#weekSec{margin-top:28px}
+#weekSec h2{font-size:22px;margin-bottom:8px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px}
+.card h3{font-size:16px;margin-bottom:8px}
+.q{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.q.ok{color:var(--good)}
+.q em{font-style:normal;font-weight:600}
+.muted{color:var(--muted)}
+.cap{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+<h2 id="weekH">This week</h2>
+<div class="week" id="weekBox"></div>
+</section>
+
+<section id="tabsSec" aria-label="Dashboards">
+<style>
+#tabsSec{margin-top:28px;margin-bottom:48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{border:0;background:none;padding:12px 16px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile b{display:block;font-family:var(--display);font-size:28px;line-height:1.1}
+.tile span{font-size:12px;color:var(--muted)}
+.tile input{width:100%;font-family:var(--display);font-size:28px;font-weight:600;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:minmax(90px,1.2fr) 3fr auto;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.row .bar{height:9px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.act{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 16px;cursor:pointer;font-weight:500}
+.act:hover,.act[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.act i{font-style:normal;color:var(--gold);font-weight:600;margin-left:8px;font-size:12px}
+.form{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+.form input,.form select,.field{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 8px;min-width:0}
+.flash{min-height:22px;font-weight:600;color:var(--good);margin:0 0 8px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.log small{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+td input{width:90px}
+.tw{overflow-x:auto}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+</style>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panel" role="tabpanel"></div>
+</section>
+</main>
+
+<section class="wrap" id="show" aria-label="Showcase dashboard">
+<style>
+#show{padding-bottom:56px}
+.sc-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:end;margin:16px 0 16px}
+.sc-head h1{font-size:clamp(24px,4.5vw,34px);font-weight:500}
+.sc-head p{margin:4px 0 0;color:var(--muted)}
+.sc-head .upd{font-size:12px;color:var(--muted)}
+.banner{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.banner.sample{border-color:var(--warn);color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:30px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;margin:2px 0}
+.kpi small{font-size:12px;color:var(--muted)}
+.up{color:var(--good)!important}.down{color:var(--warn)!important}
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:760px){.g21{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px;min-width:0}
+.panel h3{font-family:var(--body);font-size:14px;font-weight:600}
+.panel .hint{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.panel svg{width:100%;height:auto;display:block}
+.panel svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.cad{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:4px}
+.cad i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.cad i.ok{background:var(--good)}.cad i.now{outline:1.5px solid var(--accent);outline-offset:1px}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stat:last-child{border-bottom:0}.stat b{font-variant-numeric:tabular-nums}
+.pr{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.sc-foot{color:var(--muted);font-size:12px;margin-top:8px;max-width:70ch}
+.ms{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.ms li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.ms small{color:var(--muted)}
+</style>
+<div id="showRoot"></div>
+</section>
+
+<style id="unslop">
+/* Quiet chrome: radii, hairlines, one easing, no looping motion */
+.bob{animation:none}
+.bar>i{transition:none}
+.btn,.act,.tab,.seg button,.cp{transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.btn:active,.act:active{transform:scale(.98)}
+.seg{border-radius:8px}
+.pill{border-radius:6px;background:transparent}
+.act{border-radius:8px}.act i{color:var(--muted)}
+.btn,.field,.form input,.form select{border-radius:8px}
+.card,.tile,.cp,.form{border-radius:12px}
+.bar{background:var(--raised)}
+.tile b{font-weight:500}
+.cp:not(.next) .btn.pri{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.bar.gold>i{background:var(--ink2)}
+.hero h1{font-size:clamp(28px,4vw,36px)}
+.hero .sub{color:var(--ink2)}
+.cp.next{border-color:var(--ink2)}
+.q.ok{color:var(--good)}
+/* Showcase: a typeset ledger, not a grid of cards */
+#show{max-width:960px}
+#show .sc-head{border-bottom:1px solid var(--line);padding-bottom:16px;margin:24px 0 16px}
+#show .sc-head h1{font-size:clamp(28px,4vw,36px);font-weight:500}
+#show .sc-head p{color:var(--ink2)}
+#show .banner,#show .banner.sample{border:0;background:none;border-radius:0;padding:0;margin-bottom:24px;color:var(--muted)}
+#show .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:24px 32px;margin:16px 0 32px}
+#show .kpi{background:none;border:0;border-radius:0;padding:0}
+#show .kpi b{font-family:var(--display);font-weight:500;font-size:44px;line-height:1.1}
+#show .kpi span{color:var(--ink2);font-size:14px}
+#show .panel{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:24px 0 8px;margin-bottom:24px!important}
+#show .panel h3{font-size:20px;font-weight:500}
+#show .panel .hint{color:var(--muted);font-size:14px;margin:4px 0 16px}
+#show .grid{gap:0 48px;align-items:start}
+#show .grid .panel{margin-bottom:24px}
+#show .stat{display:flex;align-items:baseline;gap:8px;border-bottom:0;padding:8px 0}
+#show .stat>span{order:1}
+#show .stat>b{order:3;font-variant-numeric:tabular-nums}
+#show .stat::after{content:"";order:2;flex:1;border-bottom:1px dotted var(--muted);opacity:.6;transform:translateY(-4px)}
+#show .fig{font-family:var(--display);font-size:24px;font-weight:500;line-height:1.2;display:block}
+#show .row{grid-template-columns:minmax(120px,1.2fr) 3fr auto}
+#show .legend{margin-top:16px}
+#show .impact{display:grid;grid-template-columns:repeat(5,1fr);gap:0 24px}@media(max-width:900px){#show .impact{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){#show .impact{grid-template-columns:1fr}}
+#show .impact .stat{padding:12px 0}
+#show .sc-foot{color:var(--muted);border-top:1px solid var(--line);padding-top:16px;max-width:none}
+.gantt text{font-size:11px}
+</style>
+<script type="application/json" id="snap">{"v":1,"asOf":1798646612140,"events":[{"id":"s0","ts":1796711400000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s1","ts":1796711400000,"key":"app","area":"job","xp":10,"meta":{"type":"Chief of Staff","source":"Other"}},{"id":"s2","ts":1796711400000,"key":"app","area":"job","xp":10,"meta":{"type":"Chief of Staff","source":"Other"}},{"id":"s3","ts":1796711400000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s5","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s10","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Chief of Staff","source":"Other"}},{"id":"s11","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s12","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s13","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}},{"id":"s20","ts":1796625000000,"key":"app","area":"job","xp":10,"meta":{"type":"Founder's Office","source":"Other"}}],"roles":[{"id":"t0","company":"Role 1","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-08","messaged":"","interview":"","decision":"","followUp":"2026-12-13"},{"id":"t1","company":"Role 2","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Applied","applied":"2026-12-08","messaged":"","interview":"","decision":"","followUp":"2026-12-13"},{"id":"t2","company":"Role 3","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Applied","applied":"2026-12-08","messaged":"","interview":"","decision":"","followUp":"2026-12-13"},{"id":"t3","company":"Role 4","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-08","messaged":"","interview":"","decision":"","followUp":"2026-12-13"},{"id":"t4","company":"Role 5","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Ineligible","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t5","company":"Role 6","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t6","company":"Role 7","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t7","company":"Role 8","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t8","company":"Role 9","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t9","company":"Role 10","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t10","company":"Role 11","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t11","company":"Role 12","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t12","company":"Role 13","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t13","company":"Role 14","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t14","company":"Role 15","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t15","company":"Role 16","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t16","company":"Role 17","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t17","company":"Role 18","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t18","company":"Role 19","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t19","company":"Role 20","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t20","company":"Role 21","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Applied","applied":"2026-12-07","messaged":"","interview":"","decision":"","followUp":"2026-12-12"},{"id":"t21","company":"Role 22","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t22","company":"Role 23","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t23","company":"Role 24","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t24","company":"Role 25","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t25","company":"Role 26","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t26","company":"Role 27","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t27","company":"Role 28","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t28","company":"Role 29","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t29","company":"Role 30","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t30","company":"Role 31","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t31","company":"Role 32","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t32","company":"Role 33","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t33","company":"Role 34","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t34","company":"Role 35","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t35","company":"Role 36","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t36","company":"Role 37","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t37","company":"Role 38","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t38","company":"Role 39","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t39","company":"Role 40","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t40","company":"Role 41","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t41","company":"Role 42","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t42","company":"Role 43","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t43","company":"Role 44","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t44","company":"Role 45","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t45","company":"Role 46","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t46","company":"Role 47","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t47","company":"Role 48","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t48","company":"Role 49","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t49","company":"Role 50","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t50","company":"Role 51","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t51","company":"Role 52","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t52","company":"Role 53","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t53","company":"Role 54","title":"Chief of Staff","type":"Chief of Staff","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t54","company":"Role 55","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t55","company":"Role 56","title":"Operations","type":"Other","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""},{"id":"t56","company":"Role 57","title":"Founder's Office","type":"Founder's Office","source":"Other","status":"Not yet","applied":"","messaged":"","interview":"","decision":"","followUp":""}],"phases":[{"name":"Application wave","start":"2026-12-08","end":"2026-12-29"},{"name":"Founder outreach","start":"2026-12-08","end":"2027-01-22"},{"name":"Interviews","start":"2026-12-15","end":"2027-02-02"},{"name":"Decision window","start":"2027-01-07","end":"2027-03-03"}],"courses":{"done":7},"nextExam":""}</script>
+<script>
+(function(){
+"use strict";
+var KEY="kiran-kpi-quest-v1";
+var AREAS={job:"Job search",iimb:"IIMB + learning"};
+var ACTIONS=[
+ {key:"app",area:"job",label:"Application sent",xp:10,fields:["type","source"]},
+ {key:"msg",area:"job",label:"Founder message sent",xp:15},
+ {key:"reply",area:"job",label:"Founder replied",xp:20},
+ {key:"follow",area:"job",label:"Follow-up on time",xp:10},
+ {key:"interview",area:"job",label:"Interview attended",xp:40},
+ 
+ {key:"session",area:"iimb",label:"Live session attended",xp:5},
+ {key:"assign",area:"iimb",label:"Assignment submitted",xp:10},
+ {key:"exam",area:"iimb",label:"Quiz or exam passed",xp:30,fields:["note"]},
+ {key:"study",area:"iimb",label:"Study hour",xp:3},
+ {key:"cert",area:"iimb",label:"Certification passed",xp:50,fields:["note"]},
+];
+var QUESTS=[["app","Applications sent"],["msg","Founder messages"],["session","Live sessions attended"]];
+var CPS=[
+ {name:"Base Camp",hint:"Tracker built and CV ready",xp:20},
+ {name:"First Signal",hint:"First founder reply",xp:30},
+ {name:"Interview Pass",hint:"First interview",xp:40},
+ {name:"Credential Ridge",hint:"CAPM passed",xp:50},
+ {name:"Pipeline Pro",hint:"10 applications sent",xp:40},
+ {name:"IIMB Year-1 Gate",hint:"First year of the BBA completed",xp:80},
+ {name:"Offer Summit",hint:"First offer in hand",xp:150},
+ {name:"Launchpad",hint:"Role accepted, or the move made",xp:100}
+];
+var LEVELS=[["Associate",0],["Coordinator",50],["Operator",150],["Program Lead",300],["Founder's Right Hand",500],["Chief of Staff",800],["Founder",1200]];
+var TYPES=["Founder's Office","Chief of Staff","BizOps","Ops / Program","Other"];
+var SOURCES=["Wellfound","YC Work at a Startup","Weekday","Cold outreach","Referral","Other"];
+var TABS=[["job","Job search"],["iimb","IIMB + learning"],["tuning","Tuning"]];
+
+var OVR=null, mode="quest", sampleOn=false, SNAPD=null;
+var S=load(), tab="job", pending=null, flash="", backupText="", resetArmed=false;
+var $=function(id){return document.getElementById(id)};
+
+function seedRoles(){return []}
+function defaultPhases(){return [{name:"Application wave",start:isoIn(0),end:isoIn(21)},{name:"Founder outreach",start:isoIn(0),end:isoIn(45)},{name:"Interviews",start:isoIn(7),end:isoIn(56)},{name:"Offer window",start:isoIn(30),end:isoIn(85)}]}
+function defaults(){return {v:1,events:[],reached:{"0":Date.now()},roles:seedRoles(),phases:defaultPhases(),rolesTracked:12,courses:{done:"",total:""},nextExam:"",xp:{},cap:80,quests:{app:5,msg:3,session:4}}}
+function load(){var d=defaults();try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.v===1){for(var k in p)d[k]=p[k]}}}catch(e){}return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function act(k){return ACTIONS.filter(function(a){return a.key===k})[0]}
+function xpOf(k){var v=S.xp[k];return (v===undefined||v===""||isNaN(+v))?act(k).xp:+v}
+function mondayOf(t){var x=new Date(t);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getTime()}
+function addDays(t,n){var x=new Date(t);x.setDate(x.getDate()+n);return x.getTime()}
+function E(){return OVR||S.events}
+function evs(key,from,to){return E().filter(function(e){return e.key===key&&(from===undefined||(e.ts>=from&&e.ts<to))})}
+function cnt(key,from,to){return evs(key,from,to).length}
+function median(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function fmtDate(t){return new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}
+function pct(n,d){return d>0?Math.round(100*n/d)+"%":"—"}
+
+function totals(){
+ var by={},total=0,k;
+ S.events.forEach(function(e){k=mondayOf(e.ts)+"|"+e.area;by[k]=(by[k]||0)+e.xp});
+ for(k in by)total+=Math.min(by[k],+S.cap||0);
+ for(k in S.reached)if(CPS[k])total+=CPS[k].xp;
+ return total;
+}
+function levelOf(t){var i=0;LEVELS.forEach(function(l,j){if(t>=l[1])i=j});return i}
+function weekMet(start){
+ var end=addDays(start,7),any=false,ok=true;
+ QUESTS.forEach(function(q){var tg=+S.quests[q[0]]||0;if(tg>0){any=true;if(cnt(q[0],start,end)<tg)ok=false}});
+ return any&&ok;
+}
+function streak(){
+ var cur=mondayOf(Date.now()),n=0;
+ if(!weekMet(cur))cur=addDays(cur,-7);
+ while(weekMet(cur)&&n<520){n++;cur=addDays(cur,-7)}
+ return n;
+}
+function weekXp(area){
+ var s=mondayOf(Date.now()),e=addDays(s,7),t=0;
+ S.events.forEach(function(x){if(x.area===area&&x.ts>=s&&x.ts<e)t+=x.xp});
+ return t;
+}
+function curCp(){var h=0;for(var k in S.reached)if(CPS[k]&&+k>h)h=+k;return h}
+
+/* avatar: a default look, drawn in a 120x150 box */
+function avatar(lv){
+ var blazer=lv>=2,lan=lv>=1,pin=lv>=4,tie=lv>=5;
+ return '<path d="M12 150C12 114 36 102 60 102S108 114 108 150Z" fill="'+(blazer?"#2d2b36":"#8c2f26")+'"/>'
+ +(blazer?'<path d="M60 104L45 150H75Z" fill="#f4eee2"/><path d="M60 104L42 128M60 104L78 128" stroke="#4a4858" stroke-width="2" fill="none"/>':"")
+ +(tie?'<path d="M60 110L56 118L60 146L64 118Z" fill="#8c2f26"/>':"")
+ +'<rect x="52" y="86" width="16" height="20" rx="6" fill="#b87a52"/>'
+ +(lan?'<path d="M47 103L60 138L73 103" stroke="#d9a441" stroke-width="2.5" fill="none"/><rect x="54" y="136" width="12" height="10" rx="2" fill="#fff" stroke="#d9a441" stroke-width="1.5"/>':"")
+ +'<path d="M22 112L88 150" stroke="#6b4a2f" stroke-width="6" stroke-linecap="round"/>'
+ +'<circle cx="37" cy="64" r="5" fill="#c08556"/><circle cx="83" cy="64" r="5" fill="#c08556"/>'
+ +'<ellipse cx="60" cy="62" rx="23" ry="27" fill="#c98f63"/>'
+ +'<path d="M36 56C33 30 51 23 62 24C79 25 88 38 84 56C80 46 73 41 60 41C48 41 40 46 36 56Z" fill="#231a16"/>'
+ +'<path d="M45 55Q51 52 57 55M63 55Q69 52 75 55" stroke="#231a16" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="51" cy="62" r="2.6" fill="#231a16"/><circle cx="69" cy="62" r="2.6" fill="#231a16"/>'
+ +'<path d="M52 75Q60 82 68 75" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+ +(pin?'<circle cx="75" cy="124" r="3.4" fill="#d9a441"/>':"");
+}
+
+/* map geometry */
+var PX=[],PY=[];
+(function(){var ys=[225,160,222,140,212,125,196,110];for(var i=0;i<8;i++){PX.push(52+i*92);PY.push(ys[i])}})();
+function drawMap(){
+ var cur=curCp(),lv=levelOf(totals()),s="";
+ s+='<defs><linearGradient id="fog" x1="0" x2="1"><stop offset="0" stop-color="var(--land)" stop-opacity="0"/><stop offset="1" stop-color="var(--land)" stop-opacity="1"/></linearGradient></defs>';
+ s+='<path d="M0 270C90 235 170 262 260 248S430 228 520 252 700 240 800 262V310H0Z" fill="var(--land2)"/>';
+ s+='<path d="M0 292C120 272 250 296 380 284S620 270 800 290V310H0Z" fill="var(--land2)" opacity=".7"/>';
+ [[120,262],[300,268],[470,270],[610,262],[690,276]].forEach(function(t){s+='<path d="M'+t[0]+' '+t[1]+'l7 -20l7 20z" fill="var(--good)" opacity=".55"/><rect x="'+(t[0]+5)+'" y="'+t[1]+'" width="4" height="6" fill="var(--muted)" opacity=".5"/>'});
+ for(var i=0;i<7;i++){
+  var x0=PX[i],y0=PY[i],x1=PX[i+1],y1=PY[i+1],dx=(x1-x0)/2,done=S.reached[i+1]!==undefined;
+  s+='<path d="M'+x0+' '+y0+'C'+(x0+dx)+' '+y0+' '+(x1-dx)+' '+y1+' '+x1+' '+y1+'" fill="none" stroke="'+(done?"var(--accent)":"var(--muted)")+'" stroke-width="'+(done?5:3)+'" stroke-linecap="round" '+(done?"":'stroke-dasharray="2 9" opacity=".7"')+'/>';
+ }
+ s+='<path d="M'+PX[7]+' '+PY[7]+'C'+(PX[7]+30)+' '+PY[7]+' '+(PX[7]+50)+' 96 790 92" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9" opacity=".5"/>';
+ s+='<rect x="700" y="0" width="100" height="310" fill="url(#fog)"/><text x="778" y="60" text-anchor="end" font-size="13" fill="var(--muted)">next chapter</text>';
+ var nextI=-1;for(i=0;i<8;i++){if(S.reached[i]===undefined){nextI=i;break}}
+ for(i=0;i<8;i++){
+  var r=S.reached[i]!==undefined,isNext=i===nextI;
+  s+='<g><title>'+esc((i+1)+". "+CPS[i].name+": "+CPS[i].hint)+'</title>';
+  if(isNext)s+='<circle cx="'+PX[i]+'" cy="'+PY[i]+'" r="25" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"/>';
+  s+='<circle cx="'+PX[i]+'" cy="'+PY[i]+'" r="18" fill="'+(r?"var(--accent)":"var(--surface)")+'" stroke="'+(r?"var(--accent)":"var(--muted)")+'" stroke-width="2"/>';
+  s+='<text x="'+PX[i]+'" y="'+(PY[i]+6)+'" text-anchor="middle" font-size="17" fill="'+(r?"var(--on-accent)":"var(--muted)")+'">'+(i+1)+'</text></g>';
+ }
+ s+='<g class="bob" transform="translate('+(PX[cur]-26)+' '+(PY[cur]-96)+') scale(.44)">'+avatar(lv)+'</g>';
+ $("mapSvg").innerHTML=s;
+}
+
+function renderHero(){
+ var t=totals(),lv=levelOf(t),cur=LEVELS[lv],nx=LEVELS[lv+1],st=streak();
+ $("heroAv").innerHTML='<svg viewBox="0 0 120 150">'+avatar(lv)+'</svg>';
+ $("lvName").textContent="Level "+(lv+1)+" · "+cur[0];
+ var w=100;
+ if(nx){w=Math.max(0,Math.min(100,100*(t-cur[1])/(nx[1]-cur[1])));$("lvXp").textContent=t+" XP · "+(nx[1]-t)+" to "+nx[0]}
+ else $("lvXp").textContent=t+" XP · top level";
+ $("xpBar").firstChild.style.width=w+"%";
+ $("xpBar").setAttribute("aria-valuenow",Math.round(w));
+ var done=Object.keys(S.reached).length;
+ $("heroChips").innerHTML='<span class="pill"><b>'+st+'</b> week streak</span><span class="pill"><b>'+done+'/8</b> checkpoints</span><span class="pill">Next: <b>'+esc(nextName())+'</b></span>';
+}
+function nextName(){for(var i=0;i<8;i++)if(S.reached[i]===undefined)return CPS[i].name;return "The next chapter"}
+
+function renderCps(){
+ var nextI=-1,h="";
+ for(var i=0;i<8;i++){if(S.reached[i]===undefined){nextI=i;break}}
+ CPS.forEach(function(c,i){
+  var r=S.reached[i]!==undefined;
+  h+='<li class="cp '+(r?"done":(i===nextI?"next":""))+'"><span class="n">'+(r?"✓":(i+1))+'</span><b>'+esc(c.name)+'</b><small>'+esc(c.hint)+' · +'+c.xp+' XP'+(r?" · reached "+fmtDate(S.reached[i]):"")+'</small>'
+   +'<button class="btn sm '+(r?"":"pri")+'" data-act="cp" data-i="'+i+'">'+(r?"Undo":"Mark reached")+'</button></li>';
+ });
+ $("cps").innerHTML=h;
+}
+
+function renderWeek(){
+ var s=mondayOf(Date.now()),e=addDays(s,7),h='<div class="card"><h3>Weekly quests</h3>',met=0,tot=0;
+ QUESTS.forEach(function(q){var tg=+S.quests[q[0]]||0;if(!tg)return;tot++;var c=cnt(q[0],s,e),ok=c>=tg;if(ok)met++;
+  h+='<div class="q '+(ok?"ok":"")+'"><span>'+(ok?"✓ ":"")+esc(q[1])+'</span><em class="num">'+c+' / '+tg+'</em></div>'});
+ h+='<p class="cap">'+(tot&&met===tot?"All quests met. The streak counts this week.":"Meet every quest in a week to extend the streak.")+' Week starts Monday.</p></div>';
+ h+='<div class="card"><h3>XP by area</h3>';
+ Object.keys(AREAS).forEach(function(a){var x=weekXp(a),cap=+S.cap||1,w=Math.min(100,100*x/cap);
+  h+='<div class="q"><span>'+AREAS[a]+'</span><em class="num">'+Math.min(x,cap)+' / '+cap+'</em></div><div class="bar gold" style="margin-bottom:8px"><i style="width:'+w+'%"></i></div>'});
+ h+='<p class="cap">Each area counts up to '+(+S.cap||0)+' XP a week, so one area cannot carry the others.</p></div>';
+ $("weekBox").innerHTML=h;
+}
+
+function tile(v,l){return '<div class="tile"><b class="num">'+v+'</b><span>'+esc(l)+'</span></div>'}
+function barRows(map,total){
+ var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
+ if(!ks.length)return '<p class="empty">Nothing logged yet.</p>';
+ return ks.map(function(k){return '<div class="row"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+(100*map[k]/total)+'%"></i></div><span class="num">'+map[k]+'</span></div>'}).join("");
+}
+function chips(area){
+ var h='<div class="actions">';
+ ACTIONS.filter(function(a){return a.area===area}).forEach(function(a){
+  h+='<button class="act" data-act="pick" data-k="'+a.key+'" aria-pressed="'+(pending===a.key)+'">'+esc(a.label)+'<i>+'+xpOf(a.key)+' XP</i></button>'});
+ return h+'</div>';
+}
+function formFor(area){
+ if(!pending||act(pending).area!==area)return "";
+ var a=act(pending),h='<div class="form"><b>'+esc(a.label)+'</b>';
+ if(a.fields.indexOf("type")>=0)h+='<label>Role type<select id="f_type">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join("")+'</select></label>';
+ if(a.fields.indexOf("source")>=0)h+='<label>Source<select id="f_source">'+SOURCES.map(function(t){return '<option>'+esc(t)+'</option>'}).join("")+'</select></label>';
+ if(a.fields.indexOf("amt")>=0)h+='<label>Offer<input id="f_amt" type="number" min="0" step="0.1" style="width:110px"></label><label>Unit<select id="f_cur"><option value="INR">INR, LPA</option><option value="USD">USD, thousand a year</option></select></label>';
+ if(a.fields.indexOf("note")>=0)h+='<label>Note (optional)<input id="f_note" type="text" maxlength="120" style="width:240px"></label>';
+ return h+'<button class="btn pri" data-act="log">Log it</button><button class="btn" data-act="cancel">Cancel</button></div>';
+}
+function recent(area,n){
+ var l=S.events.filter(function(e){return e.area===area&&act(e.key)}).sort(function(a,b){return b.ts-a.ts}).slice(0,n||6);
+ if(!l.length)return '<p class="empty">No activity yet. Tap an action above to log your first one.</p>';
+ return '<ul class="log">'+l.map(function(e){
+  var d=[];if(e.meta){if(e.meta.type)d.push(e.meta.type);if(e.meta.source)d.push(e.meta.source);if(e.meta.amt)d.push(e.meta.cur==="USD"?"$"+e.meta.amt+"k":e.meta.amt+" LPA");if(e.meta.note)d.push(e.meta.note)}
+  return '<li><span>'+esc(act(e.key).label)+' <small>'+esc(d.join(" · "))+'</small></span><span class="num"><small>'+fmtDate(e.ts)+' · +'+e.xp+'</small> <button class="btn sm" data-act="del" data-id="'+e.id+'" aria-label="Remove this entry">Remove</button></span></li>'}).join("")+'</ul>';
+}
+
+function renderJob(){
+ var apps=evs("app"),msgs=cnt("msg"),rep=cnt("reply"),ints=cnt("interview"),offs=evs("offer");
+ var inr=offs.filter(function(o){return o.meta&&o.meta.cur==="INR"}).map(function(o){return +o.meta.amt});
+ var usd=offs.filter(function(o){return o.meta&&o.meta.cur==="USD"}).map(function(o){return +o.meta.amt});
+ var med=median(inr),ge=inr.filter(function(v){return v>=12}).length;
+ var types={},srcs={};apps.forEach(function(a){var m=a.meta||{};types[m.type||"Other"]=(types[m.type||"Other"]||0)+1;srcs[m.source||"Other"]=(srcs[m.source||"Other"]||0)+1});
+ var tracked=S.roles.length,mx=Math.max(tracked,apps.length,1);
+ var fun=[["Roles tracked",tracked],["Applied",apps.length],["Interviews",ints]];
+ var h='<div class="tiles">'
+  +tile(tracked,"Roles tracked")
+  +tile(apps.length,"Applications")+tile(msgs,"Founder messages")+tile(pct(rep,msgs),"Founder reply rate")+tile(ints,"Interviews")+'</div>';
+ h+='<div class="cols"><div class="card"><h3>Funnel</h3>'+fun.map(function(f){return '<div class="row"><span>'+f[0]+'</span><div class="bar"><i style="width:'+(100*f[1]/mx)+'%"></i></div><span class="num">'+f[1]+'</span></div>'}).join("")
+  +'<p class="cap">Applied to interview: <b>'+pct(ints,apps.length)+'</b></p></div>'
+  +'</div>';
+ h+='<div class="cols"><div class="card"><h3>Applications by role type</h3>'+barRows(types,apps.length||1)+'</div><div class="card"><h3>Applications by source</h3>'+barRows(srcs,apps.length||1)+'</div></div>';
+ h+=pipelineCard();
+ h+='<h3 style="margin:8px 0">Log activity</h3><p class="flash" aria-live="polite">'+esc(flash)+'</p>'+chips("job")+formFor("job")+recent("job");
+ return h;
+}
+function renderIimb(){
+ var c=S.courses,d=parseFloat(c.done),t=parseFloat(c.total),has=t>0&&d>=0;
+ var ex="";if(S.nextExam){var n=Math.ceil((new Date(S.nextExam+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000);ex=n>0?n+" days away":(n===0?"Today":"Passed")}
+ var h='<div class="tiles">'+tile(cnt("session"),"Live sessions attended")+tile(cnt("assign"),"Assignments submitted")+tile(cnt("exam"),"Quizzes and exams passed")+tile(cnt("study"),"Study hours")+tile(cnt("cert"),"Certifications passed")+'</div>';
+ h+='<div class="cols"><div class="card"><h3>Course progress</h3>'
+  +'<div class="form" style="border-color:var(--line);margin-bottom:8px"><label>Courses completed<input type="number" min="0" data-bind="courses.done" value="'+esc(c.done)+'" style="width:90px"></label><label>Total in programme<input type="number" min="0" data-bind="courses.total" value="'+esc(c.total)+'" style="width:90px"></label></div>'
+  +(has?'<div class="bar"><i style="width:'+Math.min(100,100*d/t)+'%"></i></div><p class="cap">'+d+' of '+t+' courses ('+Math.round(100*d/t)+'%)</p>':'<p class="empty">Enter your course counts and the bar fills in. Nothing is assumed.</p>')+'</div>'
+  +'<div class="card"><h3>Next exam</h3><div class="form" style="border-color:var(--line);margin-bottom:8px"><label>Date<input type="date" data-bind="nextExam" value="'+esc(S.nextExam)+'"></label></div>'
+  +(ex?'<p class="q"><span>Countdown</span><em>'+ex+'</em></p>':'<p class="empty">Set the date of your next offline exam.</p>')+'</div></div>';
+ h+='<h3 style="margin:8px 0">Log activity</h3><p class="flash" aria-live="polite">'+esc(flash)+'</p>'+chips("iimb")+formFor("iimb")+recent("iimb");
+ return h;
+}
+function renderTuning(){
+ var h='<div class="cols"><div class="card"><h3>XP per action</h3><div class="tw"><table><tbody>'
+  +ACTIONS.map(function(a){return '<tr><td>'+esc(a.label)+' <small class="muted">'+AREAS[a.area]+'</small></td><td><input class="field num" type="number" min="0" data-bind="xp.'+a.key+'" data-num="1" value="'+xpOf(a.key)+'" aria-label="XP for '+esc(a.label)+'"></td></tr>'}).join("")
+  +'</tbody></table></div><p class="cap">Changes apply to new entries. Past entries keep the XP they earned.</p></div>'
+  +'<div class="card"><h3>Weekly rules</h3><div class="tw"><table><tbody><tr><td>XP cap per area, per week</td><td><input class="field num" type="number" min="1" data-bind="cap" data-num="1" value="'+(+S.cap||0)+'"></td></tr>'
+  +QUESTS.map(function(q){return '<tr><td>Quest: '+esc(q[1])+'</td><td><input class="field num" type="number" min="0" data-bind="quests.'+q[0]+'" data-num="1" value="'+(+S.quests[q[0]]||0)+'"></td></tr>'}).join("")
+  +'</tbody></table></div><p class="cap">Set a quest to 0 to leave it out of the streak.</p></div></div>';
+ h+='<div class="card"><h3>Backup</h3><p class="muted" style="margin-top:0">Your data is saved in this browser only. Copy a backup now and then, and paste it back to restore on another device.</p>'
+  +'<div class="actions"><button class="btn" data-act="backup">Show backup</button><button class="btn" data-act="restore">Restore from box</button><button class="btn '+(resetArmed?"pri":"")+'" data-act="reset">'+(resetArmed?"Click again to erase everything":"Reset all")+'</button></div>'
+  +'<textarea id="bk" aria-label="Backup data" placeholder="Backup appears here. Paste a backup here to restore.">'+esc(backupText)+'</textarea><p class="flash" aria-live="polite">'+esc(flash)+'</p></div>';
+ return h;
+}
+
+function renderTabs(){
+ $("tabs").innerHTML=TABS.map(function(t){return '<button class="tab" role="tab" id="t_'+t[0]+'" aria-selected="'+(t[0]===tab)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+ $("panel").innerHTML=tab==="job"?renderJob():tab==="iimb"?renderIimb():renderTuning();
+ $("panel").setAttribute("aria-labelledby","t_"+tab);
+}
+function renderAll(){renderHero();drawMap();renderCps();renderWeek();renderTabs()}
+
+function logEvent(key,meta){
+ var a=act(key),before=levelOf(totals());
+ S.events.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),key:key,area:a.area,xp:xpOf(key),meta:meta||null});
+ save();
+ var after=levelOf(totals());
+ flash="+"+xpOf(key)+" XP · "+a.label+(after>before?" · Level up: "+LEVELS[after][0]:"");
+}
+function setPath(path,val){var p=path.split("."),o=S;for(var i=0;i<p.length-1;i++){if(typeof o[p[i]]!=="object"||o[p[i]]===null)o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=val}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ var a=b.getAttribute("data-act");
+ if(a!=="reset")resetArmed=false;
+ if(a==="mode"){setMode(b.getAttribute("data-m"));return}
+ if(a==="sample"){sampleOn=!sampleOn;renderShow();return}
+ if(a==="addrole"){var cn=$("f_rc").value.trim();if(!cn)return;S.roles.push({id:"r"+Date.now().toString(36),company:cn,title:$("f_rt").value.trim(),type:$("f_rtype").value,source:"Other",status:"Not yet",applied:"",messaged:"",interview:"",decision:"",followUp:""});save();renderAll();return}
+ if(a==="delrole"){S.roles.splice(+b.getAttribute("data-i"),1);save();renderAll();return}
+ if(a==="addphase"){S.phases.push({name:"New phase",start:isoIn(0),end:isoIn(14)});save();renderAll();return}
+ if(a==="delphase"){S.phases.splice(+b.getAttribute("data-i"),1);save();renderAll();return}
+ if(a==="tab"){tab=b.getAttribute("data-t");pending=null;flash="";try{history.replaceState(null,"","#"+tab)}catch(e){}renderTabs();return}
+ if(a==="pick"){var k=b.getAttribute("data-k"),d=act(k);flash="";if(d.fields){pending=pending===k?null:k;renderTabs()}else{logEvent(k);renderAll()}return}
+ if(a==="cancel"){pending=null;renderTabs();return}
+ if(a==="log"){
+  var d2=act(pending),m={},v=function(i){var el=$(i);return el?el.value:""};
+  if(d2.fields.indexOf("type")>=0)m.type=v("f_type");
+  if(d2.fields.indexOf("source")>=0)m.source=v("f_source");
+  if(d2.fields.indexOf("amt")>=0){var n=parseFloat(v("f_amt"));if(!(n>0)){flash="Enter the offer amount first.";renderTabs();return}m.amt=n;m.cur=v("f_cur")}
+  if(d2.fields.indexOf("note")>=0&&v("f_note").trim())m.note=v("f_note").trim();
+  var key=pending;pending=null;logEvent(key,m);renderAll();return}
+ if(a==="del"){var id=b.getAttribute("data-id");S.events=S.events.filter(function(e){return e.id!==id});save();flash="Entry removed.";renderAll();return}
+ if(a==="cp"){var i=b.getAttribute("data-i");if(S.reached[i]!==undefined){delete S.reached[i];flash=""}else{var bf=levelOf(totals());S.reached[i]=Date.now();flash="Checkpoint reached: "+CPS[i].name+" · +"+CPS[i].xp+" XP"+(levelOf(totals())>bf?" · Level up":"")}save();renderAll();return}
+ if(a==="backup"){backupText=JSON.stringify(Object.assign({asOf:Date.now()},S));flash="Select all, then copy this text.";renderTabs();var t=$("bk");if(t){t.focus();t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(backupText).then(function(){flash="Copied to clipboard."}).catch(function(){})}catch(e){}}return}
+ if(a==="restore"){try{var p=JSON.parse($("bk").value);if(!p||p.v!==1||!Array.isArray(p.events))throw 0;S=load();for(var kk in p)S[kk]=p[kk];save();flash="Backup restored.";backupText="";renderAll()}catch(e){flash="That text is not a valid backup.";renderTabs()}return}
+ if(a==="reset"){if(!resetArmed){resetArmed=true;renderTabs();return}resetArmed=false;S=defaults();save();flash="Everything was reset.";backupText="";renderAll();return}
+});
+document.addEventListener("change",function(ev){
+ var el=ev.target;if(!el.getAttribute)return;var p=el.getAttribute("data-bind");if(!p)return;
+ var v=el.value;if(el.getAttribute("data-num")){v=parseFloat(v);if(isNaN(v)||v<0)v=0}
+ setPath(p,v);
+ var sm=p.match(/^roles\.(\d+)\.status$/);
+ if(sm&&S.roles[+sm[1]]){
+  var r=S.roles[+sm[1]],td=isoIn(0);
+  if(["Applied","Interview","Offer"].indexOf(v)>=0&&!r.applied)r.applied=td;
+  if(v==="Interview"&&!r.interview)r.interview=td;
+  if(["Offer","Rejected","Withdrawn"].indexOf(v)>=0&&!r.decision)r.decision=td;
+  if(["Applied","Interview","Offer","Rejected"].indexOf(v)>=0&&!r.la){r.la=true;logEvent("app",{type:r.type||"Other",source:r.source||"Other"})}
+  if((v==="Interview"||v==="Offer")&&!r.li){r.li=true;logEvent("interview",null)}
+ }
+ save();renderAll();
+});
+/* ---------- Showcase mode ---------- */
+function weekStarts(n){var a=[],c=mondayOf(Date.now());for(var i=n-1;i>=0;i--)a.push(addDays(c,-7*i));return a}
+function niceMax(v){return Math.max(4,Math.ceil(v/4)*4)}
+function weekCount(pred,ws){return ws.map(function(s){var e=addDays(s,7);return E().filter(function(x){return x.ts>=s&&x.ts<e&&pred(x)}).length})}
+function isoIn(n){var d=new Date(addDays(Date.now(),n));return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dlt(a,b){if(a===b)return "<small>same as last week</small>";return '<small class="'+(a>b?"up":"down")+'">'+(a>b?"▲ ":"▼ ")+Math.abs(a-b)+" vs last week</small>"}
+function kpi(l,v,sub){return '<div class="kpi"><span>'+esc(l)+'</span><b>'+v+'</b>'+(sub||"<small>&nbsp;</small>")+'</div>'}
+function stat(l,v){return '<div class="stat"><span>'+esc(l)+'</span><b>'+v+'</b></div>'}
+
+/* ---------- Gantt ---------- */
+var DAY=86400000,STATUSES=["Not yet","Applied","Interview","Offer","Rejected","Withdrawn","Ineligible"];
+function d2t(s){if(!s)return null;var t=new Date(s+"T00:00:00").getTime();return isNaN(t)?null:t}
+function today0(){return new Date().setHours(0,0,0,0)}
+function trunc(s,n){s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s}
+function pipeStats(roles){
+ var T=today0(),st={active:0,stale:0,over:0};
+ roles.forEach(function(r){
+  if(r.status!=="Applied"&&r.status!=="Interview")return;
+  st.active++;
+  var last=Math.max(d2t(r.applied)||0,d2t(r.messaged)||0,d2t(r.interview)||0);
+  if(last&&(T-last)/DAY>=7)st.stale++;
+  var f=d2t(r.followUp);if(f&&f<T)st.over++;
+ });
+ return st;
+}
+function pipePills(roles){var p=pipeStats(roles);return '<div class="chips" style="margin:0 0 12px"><span class="pill"><b>'+p.active+'</b> roles active</span><span class="pill"><b>'+p.stale+'</b> quiet for 7+ days</span><span class="pill"><b>'+p.over+'</b> follow-ups overdue</span></div>'}
+function ganttLegend(pub){if(pub)return '<div class="legend"><span><i style="background:var(--g-wait)"></i>Applied, waiting</span><span><i style="background:var(--g-int)"></i>Interviewing</span><span><i style="background:var(--g-plan)"></i>Plan</span></div>';return '<div class="legend"><span><i style="background:var(--g-wait)"></i>Applied, waiting</span><span><i style="background:var(--g-int)"></i>Interviewing</span><span><i style="background:var(--g-ok);transform:rotate(45deg)"></i>Offer</span><span><i style="background:var(--g-bad)"></i>Rejected</span><span>○ Founder messaged</span><span>△ Follow-up due</span><span><i style="background:var(--g-plan)"></i>Plan</span></div>'}
+function ganttSvg(roles,phases,pub){
+ var T=today0(),rows=roles.filter(function(r){return d2t(r.applied)}).map(function(r,i){var o={};for(var k in r)o[k]=r[k];o.company="Role "+(i+1);return o}),ph=phases.filter(function(p){return d2t(p.start)&&d2t(p.end)});
+ if(!rows.length&&!ph.length)return '<p class="empty">Add an applied date to a role and its bar appears here.</p>';
+ var ts=[T-28*DAY,T+28*DAY];
+ ph.forEach(function(p){ts.push(d2t(p.start),d2t(p.end))});
+ rows.forEach(function(r){["applied","messaged","interview","decision","followUp"].forEach(function(k){var t=d2t(r[k]);if(t)ts.push(t)})});
+ var min=mondayOf(Math.min.apply(null,ts)),max=addDays(mondayOf(Math.max.apply(null,ts)),7);
+ var W=900,LW=178,PW=W-LW-14,RH=24,top=42;
+ var x=function(t){return LW+(t-min)/(max-min)*PW};
+ var weeks=Math.round((max-min)/(7*DAY)),every=weeks>28?4:(weeks>14?2:1);
+ var H=top+(ph.length?22+ph.length*22:0)+(rows.length?22+rows.length*RH:0)+10,s="",y=top,i;
+ for(i=0;i<=weeks;i++){var t=addDays(min,7*i),xx=x(t);s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+(top-8)+'" y2="'+(H-4)+'" stroke="var(--line)"/>';if(i%every===0)s+='<text x="'+xx+'" y="12" text-anchor="middle">'+fmtDate(t)+'</text>'}
+ if(ph.length){
+  s+='<text x="8" y="'+(y+12)+'" style="fill:var(--ink);font-weight:600">Campaign plan</text>';y+=22;
+  ph.forEach(function(p){var x0=x(d2t(p.start)),w=Math.max(x(d2t(p.end)+DAY)-x0,6);
+   s+='<g><title>'+esc(p.name+": "+p.start+" to "+p.end)+'</title><text x="8" y="'+(y+14)+'">'+esc(trunc(p.name,26))+'</text><rect x="'+x0+'" y="'+(y+4)+'" width="'+w+'" height="12" rx="4" fill="var(--g-plan)" opacity=".6"/></g>';y+=22});
+ }
+ if(rows.length){
+  s+='<text x="8" y="'+(y+12)+'" style="fill:var(--ink);font-weight:600">Roles</text>';y+=22;
+  rows.forEach(function(r){
+   var a=d2t(r.applied),dc=d2t(r.decision),it=d2t(r.interview),act2=r.status==="Applied"||r.status==="Interview";
+   var endT=dc||(act2?T:a+DAY);if(endT<a)endT=a+DAY;
+   var yy=y+RH/2,g='';
+   var seg=function(t0,t1,col){var x0=x(t0);return '<rect x="'+x0+'" y="'+(yy-6)+'" width="'+Math.max(x(t1)-x0,6)+'" height="12" rx="4" fill="'+col+'"/>'};
+   if(it&&it>a&&it<endT)g+=seg(a,it,"var(--g-wait)")+seg(it,endT,"var(--g-int)");
+   else g+=seg(a,endT,r.status==="Interview"?"var(--g-int)":"var(--g-wait)");
+   var ex=x(endT);
+   if(r.status==="Offer"&&!pub)g+='<polygon points="'+ex+","+(yy-8)+" "+(ex+8)+","+yy+" "+ex+","+(yy+8)+" "+(ex-8)+","+yy+'" fill="var(--g-ok)"/>';
+   if(r.status==="Rejected"&&!pub)g+='<path d="M'+(ex-4)+" "+(yy-4)+"L"+(ex+4)+" "+(yy+4)+"M"+(ex+4)+" "+(yy-4)+"L"+(ex-4)+" "+(yy+4)+'" stroke="var(--g-bad)" stroke-width="2.5" stroke-linecap="round"/>';
+   if(r.status==="Withdrawn")g+='<line x1="'+ex+'" x2="'+ex+'" y1="'+(yy-7)+'" y2="'+(yy+7)+'" stroke="var(--muted)" stroke-width="2"/>';
+   var m=d2t(r.messaged);if(m)g+='<circle cx="'+x(m)+'" cy="'+yy+'" r="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>';
+   var f=d2t(r.followUp);if(f&&!pub){var fx=x(f),od=f<T&&act2;g+='<path d="M'+fx+" "+(yy+4)+"L"+(fx-5)+" "+(yy+13)+"L"+(fx+5)+" "+(yy+13)+'Z" fill="none" stroke="'+(od?"var(--g-bad)":"var(--muted)")+'" stroke-width="1.5"/>'}
+   var tip=r.company+(r.title?" · "+r.title:"")+" · "+r.status+" · applied "+r.applied+(r.messaged?" · messaged "+r.messaged:"")+(r.interview?" · interview "+r.interview:"")+(r.decision?" · decision "+r.decision:"")+(r.followUp?" · follow up "+r.followUp:"");
+   s+='<g><title>'+esc(tip)+'</title><text x="8" y="'+(yy+4)+'" style="fill:var(--ink)">'+esc(trunc(r.company+(r.title?" · "+r.title:""),28))+'</text>'+g+'</g>';
+   y+=RH;
+  });
+ }
+ s+='<line x1="'+x(T)+'" x2="'+x(T)+'" y1="'+(top-8)+'" y2="'+(H-4)+'" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+x(T)+'" y="'+(top-14)+'" text-anchor="middle" style="fill:var(--accent);font-weight:600">Today</text>';
+ return '<svg class="gantt" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Job search timeline: campaign plan and each role from application to decision">'+s+'</svg>';
+}
+function pipelineCard(){
+ var h='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 8px"><h3>Role pipeline</h3></div><div class="card" style="margin-bottom:16px">'+pipePills(S.roles)+'<div class="gwrap">'+ganttSvg(maskR(S.roles),S.phases)+'</div>'+ganttLegend();
+ h+='<h3 style="margin:16px 0 4px;font-size:16px">Roles</h3><p class="cap" style="margin-top:0">Set a status and dates. Moving a role to Applied or Interview logs it, with its XP, for you. Use the chips below only for things not listed here.</p>';
+ h+='<div class="tw"><table><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Messaged</th><th>Interview</th><th>Decision</th><th>Follow up</th><th></th></tr></thead><tbody>';
+ S.roles.forEach(function(r,i){
+  var b='data-bind="roles.'+i+'.';
+  h+='<tr><td>Role '+(i+1)+'</td><td><input class="field" style="width:130px" type="text" '+b+'title" value="'+esc(r.title)+'" aria-label="Role title for '+("Role "+(i+1))+'"></td>'
+   +'<td><select class="field" '+b+'status" aria-label="Status for '+("Role "+(i+1))+'">'+STATUSES.map(function(t){return '<option'+(t===r.status?" selected":"")+'>'+t+'</option>'}).join("")+'</select></td>'
+   +[["applied","Applied"],["messaged","Messaged"],["interview","Interview"],["decision","Decision"],["followUp","Follow up"]].map(function(k){return '<td><input class="field" style="width:138px" type="date" '+b+k[0]+'" value="'+esc(r[k[0]])+'" aria-label="'+k[1]+' date for '+("Role "+(i+1))+'"></td>'}).join("")
+   +'<td><button class="btn sm" data-act="delrole" data-i="'+i+'">Remove</button></td></tr>';
+ });
+ h+='</tbody></table></div>';
+ h+='<div class="form" style="border-color:var(--line);margin-top:12px"><label>Company<input id="f_rc" type="text" maxlength="60" style="width:170px"></label><label>Role<input id="f_rt" type="text" maxlength="60" style="width:170px"></label><label>Type<select id="f_rtype">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join("")+'</select></label><button class="btn pri" data-act="addrole">Add role</button></div>';
+ h+='<h3 style="margin:16px 0 4px;font-size:16px">Campaign plan</h3><p class="cap" style="margin-top:0">The phases of your search. These dates are a starting suggestion, so edit them to match your own plan.</p><div class="tw"><table><tbody>';
+ S.phases.forEach(function(p,i){var b='data-bind="phases.'+i+'.';
+  h+='<tr><td><input class="field" style="width:170px" type="text" '+b+'name" value="'+esc(p.name)+'" aria-label="Phase name"></td><td><input class="field" style="width:138px" type="date" '+b+'start" value="'+esc(p.start)+'" aria-label="Phase start"></td><td><input class="field" style="width:138px" type="date" '+b+'end" value="'+esc(p.end)+'" aria-label="Phase end"></td><td><button class="btn sm" data-act="delphase" data-i="'+i+'">Remove</button></td></tr>'});
+ return h+'</tbody></table></div><div class="actions" style="margin-top:12px"><button class="btn" data-act="addphase">Add phase</button></div></div>';
+}
+function sampleRoles(){
+ var L=[["Northwind Labs","Founder's Office","Offer",-40,-39,-30,-12,null],["Brightpath","Chief of Staff","Interview",-30,-29,-14,null,3],["Kestrel AI","Founder's Associate","Interview",-22,-21,-7,null,2],["Orbital","BizOps Lead","Applied",-18,-17,null,null,-4],["Fieldwork","Operations Lead","Rejected",-35,null,null,-21,null],["Lumen","Chief of Staff","Applied",-12,-11,null,null,1],["Atlas Robotics","Founder's Office","Applied",-9,null,null,null,5],["Vanta Labs","Program Manager","Withdrawn",-28,null,null,-20,null],["Meridian","Special Projects","Applied",-5,-4,null,null,4],["Quill","Strategy & Ops","Applied",-2,-1,null,null,6]];
+ var f=function(n){return n===null?"":isoIn(n)};
+ return L.map(function(r,i){return {id:"s"+i,company:r[0],title:r[1],type:"Other",source:"Other",status:r[2],applied:f(r[3]),messaged:f(r[4]),interview:f(r[5]),decision:f(r[6]),followUp:f(r[7])}});
+}
+function makeSample(){
+ var ev=[],seed=7,ws=weekStarts(8),idx=(new Date().getDay()+6)%7,nowT=Date.now();
+ function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+ function add(key,w,d,meta){var a=act(key),day=w===7?Math.min(d,idx):d,t=Math.min(addDays(ws[w],day)+10*3600000,nowT);ev.push({id:"s"+ev.length,ts:t,key:key,area:a.area,xp:a.xp,meta:meta||null})}
+ for(var w=0;w<8;w++){
+  var n,i;
+  n=(w<3?3:5)+Math.floor(rnd()*3);for(i=0;i<n;i++)add("app",w,i%5,{type:TYPES[(i+w)%4],source:SOURCES[(i*2+w)%5]});
+  n=(w<3?2:3)+Math.floor(rnd()*2);for(i=0;i<n;i++)add("msg",w,i%5);
+  n=Math.floor((1+Math.floor(w/2))*.4);for(i=0;i<n;i++)add("reply",w,2+i);
+  n=1+Math.floor(rnd()*2);for(i=0;i<n;i++)add("follow",w,3+i);
+  if(w>=3)add("interview",w,3);
+  if(w>=5)add("interview",w,4);
+  n=4+Math.floor(rnd()*2);for(i=0;i<n;i++)add("session",w,i);
+  n=1+Math.floor(rnd()*2);for(i=0;i<n;i++)add("assign",w,1+i);
+  n=3+Math.floor(rnd()*4);for(i=0;i<n;i++)add("study",w,i%6);
+ }
+ 
+ add("exam",4,2,{note:"Sample"});
+ return ev;
+}
+function maskR(a){return (a||[]).map(function(r,i){var o={};for(var k in r)o[k]=r[k];o.company="Role "+(i+1);return o})}
+function showData(){
+ if(sampleOn)return {label:"sample",events:makeSample(),roles:sampleRoles(),phases:defaultPhases(),courses:{done:6,total:16},nextExam:isoIn(34)};
+ if(S.events.length||S.roles.some(function(r){return r.applied}))return {label:"live",events:S.events,roles:maskR(S.roles),phases:S.phases,courses:S.courses,nextExam:S.nextExam};
+ if(SNAPD)return {label:"snapshot",events:SNAPD.events,roles:(SNAPD.roles||[]).map(function(r,i){var o={};for(var k in r)o[k]=r[k];o.company="Role "+(i+1);o.title=(r.type&&r.type!=="Other")?r.type:"Operations";return o}),phases:SNAPD.phases||[],courses:SNAPD.courses||{},nextExam:SNAPD.nextExam||"",asOf:SNAPD.asOf,researchedBase:SNAPD.researchedBase||0};
+ return {label:"empty",events:[],roles:maskR(S.roles),phases:S.phases,courses:S.courses,nextExam:S.nextExam};
+}
+function stackChart(ws){
+ var areas=[["job","Job search","var(--c-job)"],["iimb","IIMB + learning","var(--c-iimb)"]];
+ var data=areas.map(function(a){return weekCount(function(x){return x.area===a[0]},ws)});
+ var tot=ws.map(function(_,i){return data[0][i]+data[1][i]});
+ var mx=niceMax(Math.max.apply(null,tot.concat([1])));
+ var W=640,H=250,pl=30,pr=6,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,bw=iw/ws.length,s="";
+ [0,.5,1].forEach(function(f){var y=pt+ih-f*ih;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(f*mx)+'</text>'});
+ ws.forEach(function(w,i){
+  var x=pl+i*bw+bw*.2,bwid=bw*.6,y=pt+ih;
+  areas.forEach(function(a,j){var h=ih*data[j][i]/mx;if(h<=0)return;y-=h;s+='<rect x="'+x+'" y="'+y+'" width="'+bwid+'" height="'+h+'" fill="'+a[2]+'" rx="2"><title>'+fmtDate(w)+" · "+a[1]+": "+data[j][i]+'</title></rect>'});
+  s+='<text x="'+(x+bwid/2)+'" y="'+(H-8)+'" text-anchor="middle">'+fmtDate(w)+'</text>';
+  if(tot[i])s+='<text x="'+(x+bwid/2)+'" y="'+(y-4)+'" text-anchor="middle" style="fill:var(--ink)">'+tot[i]+'</text>';
+ });
+ return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Logged activity per week, stacked by area">'+s+'</svg><div class="legend">'+areas.map(function(a){return '<span><i style="background:'+a[2]+'"></i>'+a[1]+'</span>'}).join("")+'</div>';
+}
+function miniBars(vals,ws,color){
+ var W=300,H=96,pl=4,pb=18,pt=14,iw=W-8,ih=H-pt-pb,mx=Math.max.apply(null,vals.concat([1])),bw=iw/vals.length,s="";
+ vals.forEach(function(v,i){var h=ih*v/mx,x=pl+i*bw+bw*.18,w=bw*.64;s+='<rect x="'+x+'" y="'+(pt+ih-Math.max(h,1))+'" width="'+w+'" height="'+Math.max(h,1)+'" fill="'+(v?color:"var(--line)")+'" rx="2"><title>'+fmtDate(ws[i])+": "+v+'</title></rect>';if(v)s+='<text x="'+(x+w/2)+'" y="'+(pt+ih-h-3)+'" text-anchor="middle" style="fill:var(--ink)">'+v+'</text>'});
+ s+='<text x="'+pl+'" y="'+(H-4)+'">'+fmtDate(ws[0])+'</text><text x="'+(W-4)+'" y="'+(H-4)+'" text-anchor="end">'+fmtDate(ws[ws.length-1])+'</text>';
+ return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Weekly counts">'+s+'</svg>';
+}
+function ring(p,color){var r=34,c=2*Math.PI*r;return '<svg viewBox="0 0 90 90" style="width:96px;flex:none" role="img" aria-label="'+Math.round(p)+' percent complete"><circle cx="45" cy="45" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="45" cy="45" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+" "+c+'" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">'+Math.round(p)+'%</text></svg>'}
+
+var IMPACT=[["\u20b91.5 Cr","project delivered to completion"],["50+","industry partners worked with"],["About 3 a month","international university visits brought in"],["About 2 months","from launching a consumer brand to its first corporate order"],["\u20b91,000+ Cr","state-wide AI skills and infrastructure initiative, led as programme lead"]];
+function cumChart(ws){
+ var vals=ws.map(function(w){var e=addDays(w,7);return E().filter(function(x){return x.key==="app"&&x.ts<e}).length});
+ var mx=Math.max.apply(null,vals.concat([5]));
+ var W=640,H=220,pl=8,pr=8,pt=22,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/ws.length,s="";
+ [.5,1].forEach(function(f){var y=pt+ih-f*ih;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>'});
+ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="var(--line)"/>';
+ ws.forEach(function(w,i){
+  var v=vals[i],x=pl+i*bw+bw*.2,bwid=bw*.6;
+  if(v>=5){var hh=ih*v/mx;s+='<rect x="'+x+'" y="'+(pt+ih-hh)+'" width="'+bwid+'" height="'+hh+'" fill="var(--c-job)" rx="2"><title>'+fmtDate(w)+" week: "+v+' applications in total</title></rect><text x="'+(x+bwid/2)+'" y="'+(pt+ih-hh-5)+'" text-anchor="middle" style="fill:var(--ink)">'+v+'</text>'}
+  s+='<text x="'+(x+bwid/2)+'" y="'+(H-8)+'" text-anchor="middle">'+fmtDate(w)+'</text>';
+ });
+ return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Total applications sent, by week">'+s+'</svg>';
+}
+function renderShow(){
+ var D=showData(),h="";OVR=D.events;
+ try{
+  var ws8=weekStarts(8),apps=evs("app"),roles=D.roles||[],tracked=roles.length+(parseInt(D.researchedBase,10)||0);
+  var cr=function(f){return roles.filter(f).length};
+  var contacted=cr(function(r){return r.contacted}),replied=cr(function(r){return r.replied});
+  var ints=cr(function(r){return r.status==="Interview"||!!r.interview});
+  var verified=cr(function(r){return r.contact}),prio=cr(function(r){return r.applied&&/^1/.test(r.tier||"")}),fu=cr(function(r){return r.applied&&r.followUp});
+  var big=function(a){return a.filter(function(x){return x[1]>=5})};
+  var types={},tmap={},tk;
+  apps.forEach(function(a){var m=a.meta||{};types[m.type||"Other"]=(types[m.type||"Other"]||0)+1});
+  for(tk in types)if(types[tk]>=5)tmap[tk]=types[tk];
+  var c=D.courses||{},cd=parseFloat(c.done),ct=parseFloat(c.total),av=parseFloat(c.avg);
+  var nx="";if(D.nextExam){var nd=Math.ceil((new Date(D.nextExam+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000);if(nd>0)nx=fmtDate(d2t(D.nextExam))}
+  var upd=D.label==="snapshot"&&D.asOf?fmtDate(D.asOf):fmtDate(Date.now());
+
+  h+='<div class="sc-head"><div><h1>Kiran Vidyut</h1><p>Operating dashboard \u00b7 Job search and IIMB Bangalore BBA</p></div><div class="upd">'+(D.label==="snapshot"?"Snapshot as of ":"Updated ")+upd+'</div></div>';
+  if(D.label==="sample")h+='<div class="banner sample"><span>Sample data. These numbers are made up to show the layout, and none of them are real.</span><button class="btn sm" data-act="sample">Hide sample data</button></div>';
+  else if(D.label==="empty")h+='<div class="banner"><span>No activity logged yet. Log activity in Quest mode, or preview the layout with sample data.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
+  else if(D.label==="live")h+='<div class="banner"><span>Showing live data from this browser. People you share the link with see the last published snapshot instead.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
+  else h+='<div class="banner"><span>Figures are computed from a live job tracker and refreshed twice a day.</span></div>';
+
+  var K=big([["Roles researched",tracked],["Applications submitted",apps.length],["Founders contacted",contacted],["Founder replies",replied],["Interviews",ints],["IIMB courses completed",cd]]);
+  if(K.length)h+='<div class="kpis">'+K.map(function(k){return kpi(k[0],k[0]==="IIMB average score"?k[1]+"%":k[1])}).join("")+'</div>';
+
+  var wk=ws8.filter(function(w){return evs("app",w,addDays(w,7)).length>0}).length;
+  if(apps.length>=5&&wk>=3)h+='<div class="panel" style="margin-bottom:12px"><h3>Applications over time</h3><p class="hint">Total sent, by week</p>'+cumChart(ws8)+'</div>';
+  if(apps.length>=5)h+='<div class="panel" style="margin-bottom:12px"><h3>Job search timeline</h3><p class="hint">Each bar runs from application to decision, or to today while a role is open</p><div class="gwrap">'+ganttSvg(D.roles,D.phases,true)+'</div>'+ganttLegend(true)+'</div>';
+
+  var F=big([["Roles tracked",tracked],["Applications",apps.length],["Founders contacted",contacted],["Replies",replied],["Interviews",ints]]),mxF=Math.max(tracked,apps.length,1),p1="",p2="";
+  if(F.length>=2)p1='<div class="panel"><h3>Job search funnel</h3><p class="hint">From roles tracked to interviews</p>'+F.map(function(f){return '<div class="row"><span>'+f[0]+'</span><div class="bar"><i style="width:'+(100*f[1]/mxF)+'%"></i></div><span class="num">'+f[1]+'</span></div>'}).join("")+'</div>';
+  if(Object.keys(tmap).length>=2)p2='<div class="panel"><h3>Applications by role type</h3><p class="hint">Where the effort is going</p>'+barRows(tmap,apps.length||1)+'</div>';
+  if(p1||p2)h+='<div class="grid'+(p1&&p2?' g2':'')+'">'+p1+p2+'</div>';
+
+  var O=big([["Priority roles applied",prio],["Founder contacts verified",verified],["Follow-up dates set",fu]]);
+  if(O.length>=2)h+='<div class="panel"><h3>Operating discipline</h3><p class="hint">Every role is tracked in one sheet with an owner, a status and a follow-up date</p>'+O.map(function(o){return stat(o[0],o[1])}).join("")+'</div>';
+  h+='<div class="panel"><h3>Impact ledger</h3><p class="hint">Delivery record, projects named only by outcome</p>'+'<div class="impact">'+IMPACT.map(function(i){return '<div class="stat" style="display:block"><b class="fig">'+esc(i[0])+'</b><div class="muted" style="margin-top:4px">'+esc(i[1])+'</div></div>'}).join("")+'</div></div>';
+
+  var hasC=ct>0&&cd>=5,iim="";
+  if(hasC)iim+='<div class="pr">'+ring(Math.min(100,100*cd/ct),"var(--c-iimb)")+'<div><b>'+cd+' of '+ct+'</b><br><span class="muted">courses completed</span></div></div>';
+  if(nx)iim+=stat("Next exam",nx);
+  if(iim)h+='<div class="panel"><h3>IIMB Bangalore BBA</h3><p class="hint">Digital Business and Entrepreneurship, batch of 2029</p>'+iim+'</div>';
+
+  h+='<p class="sc-foot">Figures are computed from a live job tracker and a logged activity record, and refreshed twice a day.</p>';
+ }finally{OVR=null}
+ $("showRoot").innerHTML=h;
+}
+function setMode(m,noHash){
+ mode=m;document.body.classList.toggle("show",m==="showcase");
+ $("mQuest").setAttribute("aria-pressed",m!=="showcase");$("mShow").setAttribute("aria-pressed",m==="showcase");
+ if(m==="showcase")renderShow();else renderAll();
+ if(!noHash){try{history.replaceState(null,"","#"+(m==="showcase"?"showcase":tab))}catch(e){}}
+ try{window.scrollTo(0,0)}catch(e){}
+}
+function fromHash(){var h=(location.hash||"").slice(1);if(true){mode="showcase"}else{mode="quest";if(["job","iimb","tuning"].indexOf(h)>=0)tab=h}}
+window.addEventListener("hashchange",function(){fromHash();pending=null;setMode(mode,true)});
+try{var sj=JSON.parse($("snap").textContent);if(sj&&sj.v===1&&Array.isArray(sj.events))SNAPD=sj}catch(e){}
+try{fetch("snapshot.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v===1&&Array.isArray(j.events)){SNAPD=j;if(mode==="showcase")setMode(mode,true)}}).catch(function(){})}catch(e){}
+fromHash();save();setMode(mode,true);
+})();
+</script>
+</body>
+</html>
