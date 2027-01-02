@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kiran's KPI Quest</title>
+<title>Kiran Vidyut: Operating dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@ body:not(.show) #show{display:none}
 </style>
 <div class="av" id="heroAv" aria-hidden="true"></div>
 <div>
-<h1>Kiran's KPI Quest</h1>
+<h1>Kiran Vidyut: Operating dashboard</h1>
 <p class="sub">One map for the job search and IIMB. Log what you did, earn XP, reach the next checkpoint.</p>
 <div class="lvl"><b id="lvName">Level 1</b><span class="num" id="lvXp"></span></div>
 <div class="bar" role="progressbar" id="xpBar" aria-label="XP to next level"><i style="width:0"></i></div>
@@ -701,7 +701,7 @@ function renderShow(){
   var nx="";if(D.nextExam){var nd=Math.ceil((new Date(D.nextExam+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000);if(nd>0)nx=fmtDate(d2t(D.nextExam))}
   var upd=D.label==="snapshot"&&D.asOf?fmtDate(D.asOf):fmtDate(Date.now());
 
-  h+='<div class="sc-head"><div><h1>Kiran Vidyut</h1><p>Operating dashboard \u00b7 Job search and IIMB Bangalore BBA</p></div><div class="upd">'+(D.label==="snapshot"?"Snapshot as of ":"Updated ")+upd+'</div></div>';
+  h+='<div class="sc-head"><div><h1>Kiran Vidyut</h1><p>Operating dashboard \u00b7 Job search and IIM Bangalore BBA</p></div><div class="upd">'+(D.label==="snapshot"?"Snapshot as of ":"Updated ")+upd+'</div></div>';
   if(D.label==="sample")h+='<div class="banner sample"><span>Sample data. These numbers are made up to show the layout, and none of them are real.</span><button class="btn sm" data-act="sample">Hide sample data</button></div>';
   else if(D.label==="empty")h+='<div class="banner"><span>No activity logged yet. Log activity in Quest mode, or preview the layout with sample data.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
   else if(D.label==="live")h+='<div class="banner"><span>Showing live data from this browser. People you share the link with see the last published snapshot instead.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
@@ -726,7 +726,7 @@ function renderShow(){
   var hasC=ct>0&&cd>=5,iim="";
   if(hasC)iim+='<div class="pr">'+ring(Math.min(100,100*cd/ct),"var(--c-iimb)")+'<div><b>'+cd+' of '+ct+'</b><br><span class="muted">courses completed</span></div></div>';
   if(nx)iim+=stat("Next exam",nx);
-  if(iim)h+='<div class="panel"><h3>IIMB Bangalore BBA</h3><p class="hint">Digital Business and Entrepreneurship, batch of 2029</p>'+iim+'</div>';
+  if(iim)h+='<div class="panel"><h3>IIM Bangalore BBA</h3><p class="hint">Digital Business and Entrepreneurship, batch of 2029</p>'+iim+'</div>';
 
   h+='<p class="sc-foot">Figures are computed from a live job tracker and a logged activity record, and refreshed twice a day.</p>';
  }finally{OVR=null}
