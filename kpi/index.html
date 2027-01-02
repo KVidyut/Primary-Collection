@@ -27,6 +27,8 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #showRoot .sc-head h1{color:var(--accent)}
+body.show .wrap{max-width:1240px;padding:0 clamp(16px,4vw,48px)}
+body.show #show{max-width:1240px;margin-left:auto;margin-right:auto}
 #show #showRoot .panel{padding:32px 0;margin:0!important}
 #show #showRoot .panel h3{margin:0 0 16px}
 #show #showRoot .panel h3:has(+.hint){margin-bottom:4px}
@@ -721,7 +723,7 @@ function typeName(r){return r.type==="Other"?"Operations":(r.type||"Operations")
 function planGantt(apps,now){
  var a=apps.slice().sort(function(x,y){return String(x.tier||"9").localeCompare(String(y.tier||"9"))||appT(x)-appT(y)});
  var t0=Math.min.apply(null,a.map(appT))-2*DAY,t1=Math.max.apply(null,a.map(shelveT).concat([now]));
- var W=920,lw=210,rh=26,top=34,H=top+a.length*rh+8,X=function(t){return lw+(t-t0)/(t1-t0)*(W-lw)},s="";
+ var W=1120,lw=210,rh=26,top=34,H=top+a.length*rh+8,X=function(t){return lw+(t-t0)/(t1-t0)*(W-lw)},s="";
  var d=new Date(t0);d.setHours(12,0,0,0);while(d.getDay()!==1)d.setDate(d.getDate()+1);
  for(;d.getTime()<=t1;d.setDate(d.getDate()+7)){var x=X(d.getTime());s+='<line x1="'+x+'" x2="'+x+'" y1="'+(top-6)+'" y2="'+(H-4)+'" stroke="var(--line)"/><text x="'+x+'" y="14" text-anchor="'+(x>W-24?"end":"middle")+'">'+fmtDate(d.getTime())+'</text>'}
  a.forEach(function(r,i){
@@ -732,7 +734,7 @@ function planGantt(apps,now){
   if(!moved(r))[5,14].forEach(function(n){var t=s0+n*DAY;s+='<circle cx="'+X(t)+'" cy="'+y+'" r="4.5" fill="var(--bg)" stroke="var(--c-job)" stroke-width="1.5"><title>'+(n===5?"Follow-up ":"Last nudge ")+fmtDate(t)+'</title></circle>'});
  });
  var nx=X(now);s+='<line x1="'+nx+'" x2="'+nx+'" y1="'+(top-10)+'" y2="'+(H-4)+'" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="'+nx+'" y="'+(top-12)+'" text-anchor="middle" style="fill:var(--ink);font-weight:600">Today</text>';
- return '<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="display:block;width:100%;min-width:640px;height:auto" role="img" aria-label="Plan for each active application, from applying to the date it is reviewed">'+s+'</svg></div><p class="key"><span><i class="k1"></i>So far</span><span><i class="k2"></i>Planned</span><span><i class="k3"></i>Follow-up, then a last nudge</span></p>';
+ return '<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="display:block;width:100%;min-width:780px;height:auto" role="img" aria-label="Plan for each active application, from applying to the date it is reviewed">'+s+'</svg></div><p class="key"><span><i class="k1"></i>So far</span><span><i class="k2"></i>Planned</span><span><i class="k3"></i>Follow-up, then a last nudge</span></p>';
 }
 function splitRows(pairs,tot){return pairs.map(function(p){return '<div class="row"><span>'+p[0]+'</span><div class="bar"><i style="width:'+(100*p[1]/tot)+'%"></i></div><span class="num">'+p[1]+'</span></div>'}).join("")}
 function cumChart(ws){
