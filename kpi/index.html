@@ -39,7 +39,9 @@ body.show #show{max-width:1240px;margin-left:auto;margin-right:auto}
 #show #showRoot .impact .stat{padding:0}
 #show #showRoot .impact{row-gap:24px}
 #show #showRoot .sc-foot{margin:0;padding-top:20px}
-#show #showRoot .sc-head .way{margin:6px 0 10px;color:var(--ink);font-size:18px;font-weight:500;line-height:1.4}
+#show #showRoot .sc-head .way{margin:6px 0 2px;color:var(--ink);font-size:18px;font-weight:500;line-height:1.4}
+#show #showRoot .sc-head .way2{margin:0 0 14px;color:var(--ink);line-height:1.5}
+#show #showRoot .sc-head .way2+p{font-size:14px;color:var(--muted)}
 #showRoot .pick{margin:0 0 32px;font-size:17px;line-height:1.5;color:var(--ink)}
 #showRoot .key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;font-size:13px;color:var(--muted)}
 #showRoot .key span{display:inline-flex;align-items:center;gap:8px}
@@ -769,7 +771,7 @@ function renderShow(){
   var nx="";if(D.nextExam){var nd=Math.ceil((new Date(D.nextExam+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000);if(nd>0)nx=fmtDate(d2t(D.nextExam))}
   var upd=D.label==="snapshot"&&D.asOf?fmtDate(D.asOf):fmtDate(Date.now());
 
-  h+='<div class="sc-head"><div><h1>Kiran Vidyut</h1><p class="way">Daring. Curious. Reliable.</p><p>Operating dashboard \u00b7 Job search and IIM Bangalore BBA</p></div><div class="upd">'+(D.label==="snapshot"?"Snapshot as of ":"Updated ")+upd+'</div></div>';
+  h+='<div class="sc-head"><div><h1>Kiran Vidyut</h1><p class="way">Daring. Curious. Reliable.</p><p class="way2">I\u2019m not big on self-promotion; prefer to have my work speak for itself.</p><p>Operating dashboard \u00b7 Job search and IIM Bangalore BBA</p></div><div class="upd">'+(D.label==="snapshot"?"Snapshot as of ":"Updated ")+upd+'</div></div>';
   if(D.label==="sample")h+='<div class="banner sample"><span>Sample data. These numbers are made up to show the layout, and none of them are real.</span><button class="btn sm" data-act="sample">Hide sample data</button></div>';
   else if(D.label==="empty")h+='<div class="banner"><span>No activity logged yet. Log activity in Quest mode, or preview the layout with sample data.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
   else if(D.label==="live")h+='<div class="banner"><span>Showing live data from this browser. People you share the link with see the last published snapshot instead.</span><button class="btn sm" data-act="sample">Preview with sample data</button></div>';
