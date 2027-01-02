@@ -795,7 +795,6 @@ function renderShow(){
   h+='<div class="panel"><h3>Case study: one view of every project</h3><p class="hint">A project tool for an educational institution, name withheld</p><div class="case">'+CASE.map(function(c){return '<div><b>'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join("")+'</div></div>';
   h+='<div class="panel"><h3>IIM Bangalore BBA</h3><p class="hint">Digital Business and Entrepreneurship, batch of 2029. Evening classes alongside full-time work</p><div class="terms">'+IIMB.map(function(t){return '<div><b>'+t[0]+'</b><ul>'+t[1].map(function(c){return '<li>'+c+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>'+(nx?stat("Next exam",nx):"")+'</div>';
   h+='<div class="panel"><h3>What I am looking for</h3><p class="look">Founder\u2019s Office, Chief of Staff and operations roles in India or the US.<br>I am a US citizen based in Bengaluru and can move on short notice.</p><p class="look"><a href="https://www.linkedin.com/in/kiran-vidyut" target="_blank" rel="noopener">Message me on LinkedIn</a></p></div>';
-  h+='<p class="sc-foot">Figures are computed from a live job tracker and a logged activity record, and refreshed twice a day.</p>';
  }finally{OVR=null}
  $("showRoot").innerHTML=h;
 }
