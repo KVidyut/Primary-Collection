@@ -27,22 +27,33 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #showRoot .sc-head h1{color:var(--accent)}
-#showRoot .pick{margin:-16px 0 28px;font-size:17px;line-height:1.5;color:var(--ink)}
+#show #showRoot .panel{padding:32px 0;margin:0!important}
+#show #showRoot .panel h3{margin:0 0 16px}
+#show #showRoot .panel h3:has(+.hint){margin-bottom:4px}
+#show #showRoot .panel .hint{margin:0 0 20px}
+#show #showRoot .grid{margin:0}
+#show #showRoot .kpis{margin:0 0 32px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#show #showRoot .kpi small{display:none}
+#show #showRoot .impact .stat{padding:0}
+#show #showRoot .impact{row-gap:24px}
+#show #showRoot .sc-foot{margin:0;padding-top:20px}
+#showRoot .pick{margin:0 0 32px;font-size:17px;line-height:1.5;color:var(--ink)}
 #showRoot .key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;font-size:13px;color:var(--muted)}
 #showRoot .key span{display:inline-flex;align-items:center;gap:8px}
 #showRoot .key i{display:inline-block;width:20px;height:8px;border-radius:4px;background:var(--c-job)}
 #showRoot .key .k2{opacity:.2}
 #showRoot .key .k3{width:9px;height:9px;border-radius:50%;background:none;border:1.5px solid var(--c-job);box-sizing:border-box}
-#showRoot .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 48px;margin-top:16px}
+#showRoot .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 48px;margin-top:0}
 #showRoot .terms b{font-weight:600}
 #showRoot .terms ul{list-style:none;margin:8px 0 0;padding:0}
 #showRoot .terms li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
-#showRoot .look{margin:8px 0 0;line-height:1.6;max-width:68ch}
+#showRoot .look{margin:0;line-height:1.6}
+#showRoot .look+.look{margin-top:12px}
 #showRoot .look a{color:var(--c-job);text-underline-offset:3px}
-#showRoot .case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 32px;margin-top:16px}
+#showRoot .case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 32px;margin-top:0}
 #showRoot .case b{font-weight:600}
 #showRoot .case p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
-#showRoot .how{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px 24px}
+#showRoot .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px 24px}
 #showRoot .how li{display:flex;flex-direction:column;gap:4px}
 #showRoot .how b{font-weight:600}
 #showRoot .how span{font-size:14px;line-height:1.5;color:var(--muted)}
@@ -709,10 +720,10 @@ function isShelved(r,now){return r.status==="Applied"&&!moved(r)&&!!r.applied&&n
 function typeName(r){return r.type==="Other"?"Operations":(r.type||"Operations")}
 function planGantt(apps,now){
  var a=apps.slice().sort(function(x,y){return String(x.tier||"9").localeCompare(String(y.tier||"9"))||appT(x)-appT(y)});
- var t0=Math.min.apply(null,a.map(appT))-2*DAY,t1=Math.max.apply(null,a.map(shelveT).concat([now]))+2*DAY;
- var W=920,lw=210,rh=26,top=34,H=top+a.length*rh+8,X=function(t){return lw+(t-t0)/(t1-t0)*(W-lw-10)},s="";
+ var t0=Math.min.apply(null,a.map(appT))-2*DAY,t1=Math.max.apply(null,a.map(shelveT).concat([now]));
+ var W=920,lw=210,rh=26,top=34,H=top+a.length*rh+8,X=function(t){return lw+(t-t0)/(t1-t0)*(W-lw)},s="";
  var d=new Date(t0);d.setHours(12,0,0,0);while(d.getDay()!==1)d.setDate(d.getDate()+1);
- for(;d.getTime()<t1;d.setDate(d.getDate()+7)){var x=X(d.getTime());s+='<line x1="'+x+'" x2="'+x+'" y1="'+(top-6)+'" y2="'+(H-4)+'" stroke="var(--line)"/><text x="'+x+'" y="14" text-anchor="middle">'+fmtDate(d.getTime())+'</text>'}
+ for(;d.getTime()<=t1;d.setDate(d.getDate()+7)){var x=X(d.getTime());s+='<line x1="'+x+'" x2="'+x+'" y1="'+(top-6)+'" y2="'+(H-4)+'" stroke="var(--line)"/><text x="'+x+'" y="14" text-anchor="'+(x>W-24?"end":"middle")+'">'+fmtDate(d.getTime())+'</text>'}
  a.forEach(function(r,i){
   var y=top+i*rh+rh/2,s0=appT(r),e=moved(r)?Math.max(now,s0+DAY):shelveT(r),m=Math.min(Math.max(now,s0),e);
   s+='<text x="0" y="'+(y+4)+'" style="fill:var(--ink);font-size:13px">'+esc(typeName(r)+(r.region?", "+r.region:""))+'</text>';
@@ -778,7 +789,7 @@ function renderShow(){
 
   h+='<div class="panel"><h3>Case study: one view of every project</h3><p class="hint">A project tool for an educational institution, name withheld</p><div class="case">'+CASE.map(function(c){return '<div><b>'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join("")+'</div></div>';
   h+='<div class="panel"><h3>IIM Bangalore BBA</h3><p class="hint">Digital Business and Entrepreneurship, batch of 2029. Evening classes alongside full-time work</p><div class="terms">'+IIMB.map(function(t){return '<div><b>'+t[0]+'</b><ul>'+t[1].map(function(c){return '<li>'+c+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>'+(nx?stat("Next exam",nx):"")+'</div>';
-  h+='<div class="panel"><h3>What I am looking for</h3><p class="look">Founder\u2019s Office, Chief of Staff and operations roles in India or the US. I am a US citizen based in Bengaluru and can move on short notice.</p><p class="look"><a href="https://www.linkedin.com/in/kiran-vidyut" target="_blank" rel="noopener">Message me on LinkedIn</a></p></div>';
+  h+='<div class="panel"><h3>What I am looking for</h3><p class="look">Founder\u2019s Office, Chief of Staff and operations roles in India or the US.<br>I am a US citizen based in Bengaluru and can move on short notice.</p><p class="look"><a href="https://www.linkedin.com/in/kiran-vidyut" target="_blank" rel="noopener">Message me on LinkedIn</a></p></div>';
   h+='<p class="sc-foot">Figures are computed from a live job tracker and a logged activity record, and refreshed twice a day.</p>';
  }finally{OVR=null}
  $("showRoot").innerHTML=h;
