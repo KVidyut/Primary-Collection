@@ -671,7 +671,7 @@ function miniBars(vals,ws,color){
 }
 function ring(p,color){var r=34,c=2*Math.PI*r;return '<svg viewBox="0 0 90 90" style="width:96px;flex:none" role="img" aria-label="'+Math.round(p)+' percent complete"><circle cx="45" cy="45" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="45" cy="45" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+" "+c+'" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">'+Math.round(p)+'%</text></svg>'}
 
-var IMPACT=[["\u20b91.5 Cr","project delivered to completion"],["100+","industry partners engaged with"],["~3 a month","international university visits managed"],["~4 months","from launching a consumer brand to its first corporate order, brought in personally"],["\u20b91,000+ Cr","state-wide AI skills and infrastructure initiative, led as programme lead"]];
+var IMPACT=[["\u20b91.5 Cr","project delivered to completion","about $160,000"],["100+","industry partners engaged with"],["~3 a month","international university visits managed"],["~4 months","from launching a consumer brand to its first corporate order, brought in personally"],["\u20b91,000+ Cr","state-wide AI skills and infrastructure initiative, led as programme lead","over $100 million"]];
 function cumChart(ws){
  var vals=ws.map(function(w){var e=addDays(w,7);return E().filter(function(x){return x.key==="app"&&x.ts<e}).length});
  var mx=Math.max.apply(null,vals.concat([5]));
@@ -721,7 +721,7 @@ function renderShow(){
 
   var O=big([["Priority roles applied",prio],["Founder contacts verified",verified],["Follow-up dates set",fu]]);
   if(O.length>=2)h+='<div class="panel"><h3>Operating discipline</h3><p class="hint">Every role is tracked in one sheet with an owner, a status and a follow-up date</p>'+O.map(function(o){return stat(o[0],o[1])}).join("")+'</div>';
-  h+='<div class="panel"><h3>Impact ledger</h3><p class="hint">Delivery record, projects named only by outcome</p>'+'<div class="impact">'+IMPACT.map(function(i){return '<div class="stat" style="display:block"><b class="fig">'+esc(i[0])+'</b><div class="muted" style="margin-top:4px">'+esc(i[1])+'</div></div>'}).join("")+'</div></div>';
+  h+='<div class="panel"><h3>Impact ledger</h3><p class="hint">Delivery record, projects named only by outcome</p>'+'<div class="impact">'+IMPACT.map(function(i){return '<div class="stat" style="display:block"><b class="fig">'+esc(i[0])+'</b>'+(i[2]?'<div style="margin-top:2px">'+esc(i[2])+'</div>':'')+'<div class="muted" style="margin-top:4px">'+esc(i[1])+'</div></div>'}).join("")+'</div></div>';
 
   var hasC=ct>0&&cd>=5,iim="";
   if(hasC)iim+='<div class="pr">'+ring(Math.min(100,100*cd/ct),"var(--c-iimb)")+'<div><b>'+cd+' of '+ct+'</b><br><span class="muted">courses completed</span></div></div>';
